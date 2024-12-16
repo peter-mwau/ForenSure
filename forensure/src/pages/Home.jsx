@@ -6,6 +6,7 @@ import {
   Database,
   Network,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Home = () => {
   return (
@@ -28,9 +29,12 @@ const Home = () => {
             <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg shadow-md transition-colors dark:bg-blue-500 dark:hover:bg-blue-600">
               Start Investigation
             </button>
-            <button className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg shadow-md transition-colors dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
+            <Link
+              to="/mainpage"
+              className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg shadow-md transition-colors dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+            >
               Learn More
-            </button>
+            </Link>
           </div>
         </div>
 
