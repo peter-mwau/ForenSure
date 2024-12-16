@@ -11,13 +11,19 @@
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.1.0",
+    "@rainbow-me/rainbowkit": "^2.2.1",
+    "@tanstack/react-query": "^5.62.7",
     "dotenv": "^16.4.7",
     "ethers": "^6.13.4",
     "lucide-react": "^0.468.0",
+    "node-stdlib-browser": "^1.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-icons": "^5.4.0",
-    "react-router-dom": "^7.0.2"
+    "react-router-dom": "^7.0.2",
+    "viem": "^2.21.55",
+    "vite-plugin-node-stdlib-browser": "^0.2.1",
+    "wagmi": "^2.14.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

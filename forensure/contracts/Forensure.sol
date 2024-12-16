@@ -3,8 +3,13 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/access/AccessControl.sol";
+import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import "@openzeppelin/contracts/utils/Strings.sol";
 
 contract Forensure is AccessControl {
+    using ECDSA for bytes32;
+    using Strings for uint256;
+
     bytes32 public constant INVESTIGATOR_ROLE = keccak256("INVESTIGATOR_ROLE");
     bytes32 public constant AUDITOR_ROLE = keccak256("AUDITOR_ROLE");
 
@@ -170,4 +175,35 @@ contract Forensure is AccessControl {
     function getAuditorCount() public view returns (uint256) {
         return auditorCount;
     }
+
+    function createMessageHash(
+    address userAddress,
+    string memory domain,
+    string memory statement,
+    string memory uri,
+    uint256 chainId,
+    uint256 nonce
+  ) public pure returns (bytes32) {
+    return keccak256(
+      abi.encodePacked(
+        "\x19Ethereum Signed Message:\n",
+        "Domain: ", domain, "\n",
+        "Address: ", Strings.toHexString(uint256(uint160(userAddress)), 20), "\n",
+        "Statement: ", statement, "\n",
+        "URI: ", uri, "\n",
+        "Version: 1\n",
+        "Chain ID: ", chainId.toString(), "\n",
+        "Nonce: ", nonce.toString()
+      )
+    );
+  }
+
+  function verifySignature(bytes32 hash, bytes memory signature) external view returns (bool) {
+    bytes32 signedHash = keccak256(
+            abi.encodePacked("\x19Ethereum Signed Message:\n32", hash)
+        );
+    address recovered = ECDSA.recover(signedHash, signature);
+    
+    return recovered == msg.sender;
+  }
 }
