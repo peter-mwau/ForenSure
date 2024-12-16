@@ -1,0 +1,166 @@
+//SPDX-License-Identifier: MIT
+
+pragma solidity ^0.8.24;
+
+import "@openzeppelin/contracts/access/AccessControl.sol";
+
+contract Forensure is AccessControl {
+    bytes32 public constant INVESTIGATOR_ROLE = keccak256("INVESTIGATOR_ROLE");
+    bytes32 public constant AUDITOR_ROLE = keccak256("AUDIROT_ROLE");
+
+    uint256 public nextCaseId;
+    uint256 public nextEvidenceId;
+    uint256 public auditorCount;
+
+    struct Case {
+        uint256 caseId;
+        string caseTitle;
+        string caseDescription;
+        bool caseStatus;
+        Evidence[] evidences;
+    }
+
+    enum EvidenceType { image, audio, video, documents }
+
+    struct Evidence {
+        uint256 evidenceId;
+        uint256 caseId;
+        string data;
+        bool isVerified;
+        EvidenceType evidenceType;
+        uint256 approvalCount;
+        bytes32 evidenceHash;
+    }
+
+    Case[] public cases;
+    Evidence[] public evidence;
+
+    mapping(address => bool) public investigators;
+    mapping(address => bool) public auditors;
+    mapping(uint256 => Case) public caseDetails;
+    mapping(uint256 => Evidence) public evidenceDetails;
+    mapping(address => bool) public aprovals;
+    mapping(uint256 => mapping(address => bool)) public evidenceApprovals;
+
+
+    event InvestigatorAdded(address investigator);
+    event InvestigatorRemoved(address investigator);
+    event AuditorAdded(address auditor);
+    event AuditorRemoved(address auditor);
+    event CaseAdded(uint256 caseId, string caseTitle, string caseDescription);
+    event EvidenceAdded(uint256 caseId, string data);
+    event EvidenceApproved(uint256 evidenceId, address auditor);
+    event EvidenceVerified(uint256 evidenceId);
+
+    modifier caseOngoing(uint256 _caseId) {
+        require(caseDetails[_caseId].caseStatus, "Case is not ongoing");
+        _;
+    }   
+
+    constructor() {
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        nextCaseId = 1;
+        nextEvidenceId = 1;
+    }
+
+    // function to add invertigators
+    function addInvestigator(address[] memory investigator) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        if (investigator.length == 1) {
+            _grantRole(INVESTIGATOR_ROLE, investigator[0]);
+            investigators[investigator[0]] = true;
+            emit InvestigatorAdded(investigator[0]);
+        } else {
+            for(uint256 i=0; i<investigator.length; i++) {
+                _grantRole(INVESTIGATOR_ROLE, investigator[i]);
+                emit InvestigatorAdded(investigator[i]);
+            }
+        }
+    }
+
+    // function to revoke investigator
+    function removeInvestigator(address investigator) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _revokeRole(INVESTIGATOR_ROLE, investigator);
+        investigators[investigator] = false;
+        emit InvestigatorRemoved(investigator);
+    }
+
+    //function to add auditors
+    function addAuditor(address[] memory auditor) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        if (auditor.length == 1) {
+            _grantRole(AUDITOR_ROLE, auditor[0]);
+            auditors[auditor[0]] = true;
+            auditorCount++;
+            emit AuditorAdded(auditor[0]);
+        } else {
+            for(uint256 i=0; i<auditor.length; i++) {
+                _grantRole(AUDITOR_ROLE, auditor[i]);
+                auditors[auditor[i]] = true;
+                auditorCount++;
+                emit AuditorAdded(auditor[i]);
+            }
+        }
+    }
+
+    // function to revoke auditor
+    function removeAuditor(address auditor) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _revokeRole(AUDITOR_ROLE, auditor);
+        auditors[auditor] = false;
+        auditorCount--;
+        emit AuditorRemoved(auditor);
+    }
+
+    //function to add case
+    function addcase(string memory caseTitle, string memory caseDescription) external {
+        require(caseDetails[nextCaseId].caseId == 0, "Case already exists");
+
+        Case memory newCase = Case(nextCaseId, caseTitle, caseDescription, true, new Evidence[](0));
+        cases.push(newCase);
+        caseDetails[nextCaseId] = newCase;
+
+        nextCaseId++;
+
+        emit CaseAdded(newCase.caseId, newCase.caseTitle, newCase.caseDescription);
+    }
+
+    // function to add evidence or data to a case
+    function addEvidence(uint256 caseId, Evidence[] memory evidences) external onlyRole(INVESTIGATOR_ROLE) caseOngoing(caseId) returns(bool) {
+        require(caseDetails[caseId].caseId != 0, "Case does not exist");
+
+        for (uint i = 0; i < evidences.length; i++) {
+            evidences[i].evidenceId = nextEvidenceId++;
+            evidences[i].caseId = caseId;
+            evidences[i].evidenceHash = keccak256(abi.encodePacked(
+                evidences[i].evidenceId,
+                evidences[i].caseId,
+                evidences[i].data,
+                evidences[i].evidenceType
+            ));
+            caseDetails[caseId].evidences.push(evidences[i]);
+            evidenceDetails[evidences[i].evidenceId] = evidences[i];
+            emit EvidenceAdded(caseId, evidences[i].data);
+        }
+
+        return true;
+    }
+
+    // function to approve evidence
+    function approveEvidence(uint256 evidenceId) external onlyRole(AUDITOR_ROLE) {
+        Evidence storage evidenceItem = evidenceDetails[evidenceId];
+        require(!evidenceApprovals[evidenceId][msg.sender], "Auditor has already approved this evidence");
+
+        evidenceApprovals[evidenceId][msg.sender] = true;
+        evidenceItem.approvalCount++;
+
+        emit EvidenceApproved(evidenceId, msg.sender);
+
+        if (evidenceItem.approvalCount > getAuditorCount() / 2) {
+            evidenceItem.isVerified = true;
+            emit EvidenceVerified(evidenceId);
+        }
+    }
+
+    // function to get the count of auditors
+    function getAuditorCount() public view returns (uint256) {
+        return auditorCount;
+    }
+}
