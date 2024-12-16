@@ -6,7 +6,7 @@ import "@openzeppelin/contracts/access/AccessControl.sol";
 
 contract Forensure is AccessControl {
     bytes32 public constant INVESTIGATOR_ROLE = keccak256("INVESTIGATOR_ROLE");
-    bytes32 public constant AUDITOR_ROLE = keccak256("AUDIROT_ROLE");
+    bytes32 public constant AUDITOR_ROLE = keccak256("AUDITOR_ROLE");
 
     uint256 public nextCaseId;
     uint256 public nextEvidenceId;
@@ -39,9 +39,7 @@ contract Forensure is AccessControl {
     mapping(address => bool) public auditors;
     mapping(uint256 => Case) public caseDetails;
     mapping(uint256 => Evidence) public evidenceDetails;
-    mapping(address => bool) public aprovals;
     mapping(uint256 => mapping(address => bool)) public evidenceApprovals;
-
 
     event InvestigatorAdded(address investigator);
     event InvestigatorRemoved(address investigator);
@@ -52,18 +50,19 @@ contract Forensure is AccessControl {
     event EvidenceApproved(uint256 evidenceId, address auditor);
     event EvidenceVerified(uint256 evidenceId);
 
-    modifier caseOngoing(uint256 _caseId) {
-        require(caseDetails[_caseId].caseStatus, "Case is not ongoing");
+    modifier caseOngoing(uint256 caseId) {
+        require(caseDetails[caseId].caseStatus, "Case is not ongoing");
         _;
-    }   
+    }
 
     constructor() {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
         nextCaseId = 1;
         nextEvidenceId = 1;
+        auditorCount = 0;
     }
 
-    // function to add invertigators
+    // function to add investigators
     function addInvestigator(address[] memory investigator) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (investigator.length == 1) {
             _grantRole(INVESTIGATOR_ROLE, investigator[0]);
@@ -84,7 +83,7 @@ contract Forensure is AccessControl {
         emit InvestigatorRemoved(investigator);
     }
 
-    //function to add auditors
+    // function to add auditors
     function addAuditor(address[] memory auditor) external onlyRole(DEFAULT_ADMIN_ROLE) {
         if (auditor.length == 1) {
             _grantRole(AUDITOR_ROLE, auditor[0]);
@@ -109,12 +108,19 @@ contract Forensure is AccessControl {
         emit AuditorRemoved(auditor);
     }
 
-    //function to add case
-    function addcase(string memory caseTitle, string memory caseDescription) external {
+    // function to add case
+    function addCase(string memory caseTitle, string memory caseDescription) external {
         require(caseDetails[nextCaseId].caseId == 0, "Case already exists");
 
-        Case memory newCase = Case(nextCaseId, caseTitle, caseDescription, true, new Evidence[](0));
-        cases.push(newCase);
+        Case storage newCase = cases.push();
+        newCase.caseId = nextCaseId;
+        newCase.caseTitle = caseTitle;
+        newCase.caseDescription = caseDescription;
+        newCase.caseStatus = true;
+    
+        // Initialize the evidences array as an empty dynamic array
+        delete newCase.evidences;
+
         caseDetails[nextCaseId] = newCase;
 
         nextCaseId++;
@@ -123,22 +129,23 @@ contract Forensure is AccessControl {
     }
 
     // function to add evidence or data to a case
-    function addEvidence(uint256 caseId, Evidence[] memory evidences) external onlyRole(INVESTIGATOR_ROLE) caseOngoing(caseId) returns(bool) {
+    function addEvidence(uint256 caseId, string memory data, EvidenceType evidenceType) external onlyRole(INVESTIGATOR_ROLE) caseOngoing(caseId) returns(bool) {
         require(caseDetails[caseId].caseId != 0, "Case does not exist");
 
-        for (uint i = 0; i < evidences.length; i++) {
-            evidences[i].evidenceId = nextEvidenceId++;
-            evidences[i].caseId = caseId;
-            evidences[i].evidenceHash = keccak256(abi.encodePacked(
-                evidences[i].evidenceId,
-                evidences[i].caseId,
-                evidences[i].data,
-                evidences[i].evidenceType
-            ));
-            caseDetails[caseId].evidences.push(evidences[i]);
-            evidenceDetails[evidences[i].evidenceId] = evidences[i];
-            emit EvidenceAdded(caseId, evidences[i].data);
-        }
+        Evidence memory newEvidence = Evidence({
+            evidenceId: nextEvidenceId++,
+            caseId: caseId,
+            data: data,
+            isVerified: false,
+            evidenceType: evidenceType,
+            approvalCount: 0,
+            evidenceHash: keccak256(abi.encodePacked(nextEvidenceId, caseId, data, evidenceType))
+        });
+
+        caseDetails[caseId].evidences.push(newEvidence);
+        evidenceDetails[newEvidence.evidenceId] = newEvidence;
+
+        emit EvidenceAdded(caseId, data);
 
         return true;
     }
@@ -153,7 +160,7 @@ contract Forensure is AccessControl {
 
         emit EvidenceApproved(evidenceId, msg.sender);
 
-        if (evidenceItem.approvalCount > getAuditorCount() / 2) {
+        if (evidenceItem.approvalCount > auditorCount / 2) {
             evidenceItem.isVerified = true;
             emit EvidenceVerified(evidenceId);
         }
