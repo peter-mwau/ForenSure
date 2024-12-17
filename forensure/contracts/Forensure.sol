@@ -176,6 +176,16 @@ contract Forensure is AccessControl {
         return auditorCount;
     }
 
+    //function to get all cases
+    function getCases() public view returns (Case[] memory) {
+        return cases;
+    }
+
+    // function to get all evidences
+    function getEvidences() public view returns (Evidence[] memory) {
+        return evidence;
+    }
+
     function createMessageHash(
     address userAddress,
     string memory domain,

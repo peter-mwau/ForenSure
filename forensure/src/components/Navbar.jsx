@@ -132,9 +132,9 @@ const Navbar = () => {
         localStorage.setItem("isLoggedIn", "true");
         localStorage.setItem("userAddress", userAddress);
 
-        setTimeout(() => {
-          navigate("/");
-        }, 1500);
+        // setTimeout(() => {
+        //   navigate("/");
+        // }, 1500);
       } else {
         setVerificationResult("Login failed - signature verification error");
         setIsLoggedIn(false);

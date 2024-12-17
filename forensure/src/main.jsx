@@ -4,12 +4,15 @@ import "./index.css";
 import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import Providers from "./providers/Provider.jsx";
+import CasesProvider from "./contexts/casesContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <Providers>
-        <App />
+        <CasesProvider>
+          <App />
+        </CasesProvider>
       </Providers>
     </BrowserRouter>
   </StrictMode>

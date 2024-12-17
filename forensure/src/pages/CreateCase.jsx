@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import {
   FileText,
   Camera,
@@ -9,7 +9,16 @@ import {
   Archive,
   ChevronRight,
   CheckCircle,
+  AlertCircle,
 } from "lucide-react";
+import { useEthersSigner } from "../components/useClientSigner";
+import { ethers } from "ethers";
+import { useAccount } from "wagmi";
+import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
+import { CasesContext } from "../contexts/casesContext";
+
+const ContractABI = ABI.abi;
+const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
 
 const EvidenceType = {
   IMAGE: "image",
@@ -28,25 +37,54 @@ const InvestigationPage = () => {
   const [currentStage, setCurrentStage] = useState("case-creation");
   const [createdCases, setCreatedCases] = useState([]);
   const [currentCaseId, setCurrentCaseId] = useState(null);
+  const { address, isConnected } = useAccount();
+  const signerPromise = useEthersSigner();
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+  const { cases } = useContext(CasesContext);
+  const [caseId, setCaseId] = useState(null);
 
-  // Existing handlers remain the same
-  const handleCaseCreation = () => {
-    if (!caseTitle || !caseDescription) {
-      alert("Please fill in all case details");
+  console.log("My Cases: ", cases);
+
+  const handleCaseCreation = async () => {
+    // if (!caseTitle || !caseDescription) {
+    //   alert("Please fill in all case details");
+    //   return;
+    // }
+
+    if (!isConnected || !address) {
+      alert("Please connect your wallet to create a case");
       return;
     }
 
-    const newCase = {
-      caseId: Date.now(),
-      caseTitle,
-      caseDescription,
-      caseStatus: true,
-      evidences: [],
-    };
+    try {
+      const signer = await signerPromise;
 
-    setCreatedCases([...createdCases, newCase]);
-    setCurrentCaseId(newCase.caseId);
-    setCurrentStage("evidence-creation");
+      const contract = new ethers.Contract(
+        ContractAddress,
+        ContractABI,
+        signer
+      );
+
+      const newCase = {
+        caseId: Date.now(),
+        caseTitle,
+        caseDescription,
+        caseStatus: true,
+        evidences: [],
+      };
+
+      const tx = await contract.addCase(caseTitle, caseDescription);
+      await tx.wait();
+
+      setSuccess("Case created successfully!");
+      setCreatedCases([...createdCases, newCase]);
+      setCurrentCaseId(newCase.caseId);
+      setTimeout(() => setCurrentStage("evidence-creation"), 2000);
+    } catch (err) {
+      console.error("Error creating case:", err);
+      setError("Error creating case: " + err.message);
+    }
   };
 
   const handleEvidenceCreation = () => {
@@ -148,6 +186,21 @@ const InvestigationPage = () => {
         <h2 className="text-2xl font-bold">Create New Investigation Case</h2>
       </div>
       <div className="p-6 space-y-6">
+        {success ? (
+          <>
+            <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+              <CheckCircle className="h-5 w-5 mr-2" />
+              <span>{success}</span>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+              <AlertCircle className="h-5 w-5 mr-2" />
+              <span>{error}</span>
+            </div>
+          </>
+        )}
         <div className="space-y-2">
           <label className="dark:text-white text-gray-800 font-semibold">
             Case Title
@@ -178,6 +231,12 @@ const InvestigationPage = () => {
           <span>Create Case and Proceed</span>
           <ChevronRight className="w-6 h-6" />
         </button>
+        <button
+          onClick={setCurrentStage("evidence-creation")}
+          className="w-full bg-gray-700 text-white p-3 rounded-md hover:bg-gray-600 transition-colors flex items-center justify-center space-x-2"
+        >
+          Next
+        </button>
       </div>
     </div>
   );
@@ -189,6 +248,25 @@ const InvestigationPage = () => {
         <FileText className="w-10 h-10 mr-4" />
         <h2 className="text-2xl font-bold">Add Evidence to Case</h2>
       </div>
+      {/* select case */}
+      <div className="gap-5 mt-5 space-y-3">
+        <label className="block text-md font-medium text-gray-700 dark:text-gray-300">
+          Select Case
+        </label>
+        <select
+          value={caseId}
+          onChange={(e) => setCaseId(e.target.value)}
+          className="w-full p-3 border rounded-lg"
+        >
+          <option value="">Choose a case</option>
+          {cases?.map((casex) => (
+            <option key={casex.caseId} value={casex.caseId}>
+              {casex.caseTitle}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div className="p-6 space-y-6">
         <div className="space-y-4">
           <label className="text-white font-semibold block">
