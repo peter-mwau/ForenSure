@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import {
   FileText,
   Camera,
@@ -44,6 +44,13 @@ const InvestigationPage = () => {
   const [error, setError] = useState("");
   const { cases } = useContext(CasesContext);
   const [caseId, setCaseId] = useState(null);
+
+  useEffect(() => {
+    setCurrentStage("case-creation");
+    if (cases.length == 0) {
+      setCurrentStage("case-creation");
+    }
+  }, []);
 
   console.log("My Cases: ", cases);
 
@@ -139,7 +146,7 @@ const InvestigationPage = () => {
       await tx.wait();
 
       setSuccess("Evidence added successfully!");
-
+      setTimeout(() => setCurrentStage("case-creation"), 2000);
       const updatedCases = createdCases.map((caseItem) => {
         if (caseItem.caseId === currentCaseId) {
           const newEvidence = {
@@ -283,7 +290,7 @@ const InvestigationPage = () => {
           <ChevronRight className="w-6 h-6" />
         </button>
         <button
-          onClick={setCurrentStage("evidence-creation")}
+          onClick={() => setCurrentStage("evidence-creation")}
           className="w-full bg-gray-700 text-white p-3 rounded-md hover:bg-gray-600 transition-colors flex items-center justify-center space-x-2"
         >
           Next
@@ -333,18 +340,6 @@ const InvestigationPage = () => {
         </select>
       </div>
 
-      {/* <div className="space-y-2">
-          <label className="dark:text-white text-gray-800 font-semibold">
-            Evidence Data
-          </label>
-          <textarea
-            className="w-full p-3 dark:bg-gray-700 bg-gray-100 border dark:border-gray-600 rounded-md dark:text-white text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none h-32"
-            value={evidenceData}
-            onChange={(e) => setEvidenceData(e.target.value)}
-            placeholder="Provide a detailed description of the investigation case"
-          />
-        </div> */}
-
       <div className="p-6 space-y-6">
         <div className="space-y-4">
           <label className="text-white font-semibold block">
@@ -386,6 +381,12 @@ const InvestigationPage = () => {
           </button>
         )}
       </div>
+      <button
+        onClick={() => setCurrentStage("case-creation")}
+        className="w-full bg-gray-700 text-white p-3 rounded-md hover:bg-gray-600 transition-colors flex items-center justify-center space-x-2"
+      >
+        Back
+      </button>
     </div>
   );
 

@@ -1,29 +1,23 @@
 import { useContext } from "react";
 import { useParams } from "react-router-dom";
-import {
-  FolderOpen,
-  FileText,
-  Check,
-  X,
-  Shield,
-  Hash,
-  Tag,
-  FileDigit,
-} from "lucide-react";
+import { FileText, Check, X, Shield, Hash, Tag, FileDigit } from "lucide-react";
 import { CasesContext } from "../contexts/casesContext";
 import Sidebar from "../components/Sidebar";
+import { EvidencesContext } from "../contexts/evidencesContext";
 
 const EvidenceTypeMap = {
-  1: "Document",
-  2: "Image",
-  3: "File",
-  4: "Audio",
-  5: "Video",
+  0: "Image",
+  1: "Audio",
+  2: "Video",
+  3: "Documents",
 };
 
 export default function CaseDetailsPage() {
   const { caseId } = useParams();
   const { cases } = useContext(CasesContext);
+  const { evidences } = useContext(EvidencesContext);
+
+  console.log("My Evidences: ", evidences);
 
   // Find the case by converting caseId to a number
   const caseItem = cases.find((item) => item.caseId === parseInt(caseId));
@@ -31,6 +25,11 @@ export default function CaseDetailsPage() {
   if (!caseItem) {
     return <div className="p-6 text-red-500">Case not found.</div>;
   }
+
+  // Filter evidences that belong to the current case
+  const caseEvidences = evidences.filter(
+    (evidence) => evidence.caseId === caseItem.caseId
+  );
 
   return (
     <>
@@ -68,8 +67,8 @@ export default function CaseDetailsPage() {
             <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 border-b pb-2">
               Evidence Details
             </h3>
-            {caseItem.evidences && caseItem.evidences.length > 0 ? (
-              caseItem.evidences.map((evidence, index) => (
+            {caseEvidences.length > 0 ? (
+              caseEvidences.map((evidence, index) => (
                 <div
                   key={index}
                   className="border-b last:border-b-0 py-4 grid grid-cols-2 gap-4"
