@@ -16,6 +16,7 @@ import { ethers } from "ethers";
 import { useAccount } from "wagmi";
 import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
 import { CasesContext } from "../contexts/casesContext";
+import { uploadFileToPinata, uploadMetadataToIPFS } from "../components/pinata";
 
 const ContractABI = ABI.abi;
 const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
@@ -87,36 +88,86 @@ const InvestigationPage = () => {
     }
   };
 
-  const handleEvidenceCreation = () => {
+  const handleEvidenceCreation = async () => {
     if (!evidenceType || !evidenceData) {
       alert("Please fill in all evidence details");
       return;
     }
 
-    const updatedCases = createdCases.map((caseItem) => {
-      if (caseItem.caseId === currentCaseId) {
-        const newEvidence = {
-          evidenceId: Date.now(),
-          caseId: currentCaseId,
-          data: evidenceData,
-          isVerified: false,
-          evidenceType,
-          approvalCount: 0,
-          evidenceHash: "",
-        };
+    if (!fileUpload) {
+      alert("Please upload a file");
+      return;
+    }
 
-        return {
-          ...caseItem,
-          evidences: [...caseItem.evidences, newEvidence],
-        };
-      }
-      return caseItem;
-    });
+    if (!isConnected || !address) {
+      alert("Please connect your wallet to create evidence");
+      return;
+    }
 
-    setCreatedCases(updatedCases);
-    setEvidenceType("");
-    setEvidenceData("");
-    setFileUpload(null);
+    try {
+      const fileCiD = await uploadFileToPinata(fileUpload);
+      console.log("File uploaded to Pinata with CID:", fileCiD);
+
+      const metadata = {
+        caseId: caseId,
+        type: evidenceType,
+        file: fileCiD,
+      };
+
+      const metadataCiD = await uploadMetadataToIPFS(metadata);
+      console.log("Metadata uploaded to IPFS with CID:", metadataCiD);
+
+      const signer = await signerPromise;
+      const contract = new ethers.Contract(
+        ContractAddress,
+        ContractABI,
+        signer
+      );
+
+      const evidenceTypeEnum = {
+        image: 0,
+        audio: 1,
+        video: 2,
+        documents: 3,
+      };
+
+      const tx = await contract.addEvidence(
+        caseId,
+        evidenceData,
+        evidenceTypeEnum[evidenceType]
+      );
+      await tx.wait();
+
+      setSuccess("Evidence added successfully!");
+
+      const updatedCases = createdCases.map((caseItem) => {
+        if (caseItem.caseId === currentCaseId) {
+          const newEvidence = {
+            evidenceId: Date.now(),
+            caseId: currentCaseId,
+            data: evidenceData,
+            isVerified: false,
+            evidenceType,
+            approvalCount: 0,
+            evidenceHash: "",
+          };
+
+          return {
+            ...caseItem,
+            evidences: [...caseItem.evidences, newEvidence],
+          };
+        }
+        return caseItem;
+      });
+
+      setCreatedCases(updatedCases);
+      setEvidenceType("");
+      setEvidenceData("");
+      setFileUpload(null);
+    } catch (error) {
+      console.error("Error creating evidence:", error);
+      setError("Error creating evidence: " + error.message);
+    }
   };
 
   // Render Dynamic Evidence Input Fields
@@ -244,10 +295,25 @@ const InvestigationPage = () => {
   // Render Evidence Creation Stage
   const renderEvidenceCreation = () => (
     <div className="max-w-xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 hover:shadow-lg transition-all overflow-hidden">
-      <div className="bg-blue-500 text-white p-6 flex items-center">
+      <div className="bg-blue-500 text-white p-6 flex items-center mb-2">
         <FileText className="w-10 h-10 mr-4" />
         <h2 className="text-2xl font-bold">Add Evidence to Case</h2>
       </div>
+      {success ? (
+        <>
+          <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+            <CheckCircle className="h-5 w-5 mr-2" />
+            <span>{success}</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+            <AlertCircle className="h-5 w-5 mr-2" />
+            <span>{error}</span>
+          </div>
+        </>
+      )}
       {/* select case */}
       <div className="gap-5 mt-5 space-y-3">
         <label className="block text-md font-medium text-gray-700 dark:text-gray-300">
@@ -266,6 +332,18 @@ const InvestigationPage = () => {
           ))}
         </select>
       </div>
+
+      {/* <div className="space-y-2">
+          <label className="dark:text-white text-gray-800 font-semibold">
+            Evidence Data
+          </label>
+          <textarea
+            className="w-full p-3 dark:bg-gray-700 bg-gray-100 border dark:border-gray-600 rounded-md dark:text-white text-gray-800 focus:ring-2 focus:ring-blue-500 focus:outline-none h-32"
+            value={evidenceData}
+            onChange={(e) => setEvidenceData(e.target.value)}
+            placeholder="Provide a detailed description of the investigation case"
+          />
+        </div> */}
 
       <div className="p-6 space-y-6">
         <div className="space-y-4">

@@ -8,7 +8,7 @@ import ChainOfCustody from "./ChainOfCustody";
 // import EncryptionManagement from "./components/EncryptionManagement";
 // import DataIntegrity from "./components/DataIntegrity";
 // import Verification from "./components/Verification";
-// import SystemSettings from "./components/SystemSettings";
+import SettingsPage from "./Settings";
 import InvestigationPage from "./CreateCase";
 import PropTypes from "prop-types";
 
@@ -54,8 +54,8 @@ const MasterPage = () => {
       //     return <DataIntegrity />;
       //   case "verification":
       //     return <Verification />;
-      //   case "settings":
-      //     return <SystemSettings />;
+      case "settings":
+        return <SettingsPage />;
       case "new-investigation":
         return <InvestigationPage />;
       default:

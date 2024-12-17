@@ -1,16 +1,11 @@
 import axios from 'axios';
-const FormData = require('form-data');
+import FormData from 'form-data';
 
+const pinataApiKey = '1e76704a294a6e11c3ea';
+const pinataSecretApiKey = '442e4d6057f1db948c440641faba19970b93ed373cfb8d418e5a7b32f4064215';
 
-const pinataApiKey = 'a890a0ffd31b2da42beb';
-const pinataSecretApiKey = '1c9890ff80b2316e108c65ccce90b222bcf509a82df4568fb6d3c1c2b2c40c33';
-
-export const uploadToPinata = async (file) => {
+export const uploadFileToPinata = async (file) => {
     const url = 'https://api.pinata.cloud/pinning/pinFileToIPFS';
-
-    console.log("URL: ", url);
-    console.log("API_KEY: ", pinataApiKey);
-    console.log("Secret: ", pinataSecretApiKey);
 
     if (!url) {
         throw new Error('Pinata API endpoint URL is not defined');
@@ -35,32 +30,37 @@ export const uploadToPinata = async (file) => {
         throw error;
     }
 };
+
 export const uploadMetadataToIPFS = async (metadata) => {
     const url = `https://api.pinata.cloud/pinning/pinJSONToIPFS`;
 
-    return axios.post(url, metadata, {
-        headers: {
-            pinata_api_key: 'a890a0ffd31b2da42beb',
-            pinata_secret_api_key: '1c9890ff80b2316e108c65ccce90b222bcf509a82df4568fb6d3c1c2b2c40c33'
-        }
-    }).then(response => {
+    try {
+        const response = await axios.post(url, metadata, {
+            headers: {
+                'Content-Type': 'application/json',
+                pinata_api_key: pinataApiKey,
+                pinata_secret_api_key: pinataSecretApiKey,
+            },
+        });
+
         console.log('Metadata IPFS hash:', response.data.IpfsHash);
         return response.data.IpfsHash;
-    }).catch(error => {
-        console.error('Error uploading metadata to IPFS:', error);
-    });
+    } catch (error) {
+        console.error('Error uploading metadata to IPFS:', error.response ? error.response.data : error.message);
+        return null;
+    }
 };
 
 export const getFromIPFS = async (ipfsHash) => {
     const url = `https://gateway.pinata.cloud/ipfs/${ipfsHash}`;
-    console.log("Hash: ", ipfsHash);
 
-    return axios.get(url).then(response => {
+    try {
+        const response = await axios.get(url);
         return response.data;
-    }).catch(error => {
-        console.error('Error fetching from IPFS:', error);
+    } catch (error) {
+        console.error('Error fetching from IPFS:', error.response ? error.response.data : error.message);
         throw error;
-    });
+    }
 };
 
 export const getPinnedData = async () => {
@@ -69,14 +69,14 @@ export const getPinnedData = async () => {
     try {
         const response = await axios.get(url, {
             headers: {
-                pinata_api_key: 'a890a0ffd31b2da42beb',
-                pinata_secret_api_key: '1c9890ff80b2316e108c65ccce90b222bcf509a82df4568fb6d3c1c2b2c40c33',
+                pinata_api_key: pinataApiKey,
+                pinata_secret_api_key: pinataSecretApiKey,
             },
         });
 
         return response.data.rows; // This will return the array of pinned files
     } catch (error) {
-        console.error("Error fetching data from Pinata:", error);
+        console.error("Error fetching data from Pinata:", error.response ? error.response.data : error.message);
         throw error;
     }
 };
