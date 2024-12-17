@@ -1,0 +1,131 @@
+import { useContext } from "react";
+import { useParams } from "react-router-dom";
+import {
+  FolderOpen,
+  FileText,
+  Check,
+  X,
+  Shield,
+  Hash,
+  Tag,
+  FileDigit,
+} from "lucide-react";
+import { CasesContext } from "../contexts/casesContext";
+import Sidebar from "../components/Sidebar";
+
+const EvidenceTypeMap = {
+  1: "Document",
+  2: "Image",
+  3: "File",
+  4: "Audio",
+  5: "Video",
+};
+
+export default function CaseDetailsPage() {
+  const { caseId } = useParams();
+  const { cases } = useContext(CasesContext);
+
+  // Find the case by converting caseId to a number
+  const caseItem = cases.find((item) => item.caseId === parseInt(caseId));
+
+  if (!caseItem) {
+    return <div className="p-6 text-red-500">Case not found.</div>;
+  }
+
+  return (
+    <>
+      <Sidebar />
+      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen pt-[100px]">
+        <div className="p-6 min-h-screen w-[70%] items-center justify-center mx-auto">
+          <h1 className="text-3xl font-bold text-gray-800 mb-6 dark:text-gray-300">
+            {caseItem.caseTitle}
+          </h1>
+          <p className="text-gray-700 dark:text-gray-300 mb-4">
+            {caseItem.caseDescription}
+          </p>
+
+          <div className="mb-6 grid grid-cols-2 gap-4">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                Case Status:
+              </h3>
+              <span
+                className={`text-sm font-medium flex items-center gap-2 ${
+                  caseItem.caseStatus ? "text-green-500" : "text-red-500"
+                }`}
+              >
+                {caseItem.caseStatus ? (
+                  <Check size={16} className="text-green-500" />
+                ) : (
+                  <X size={16} className="text-red-500" />
+                )}
+                {caseItem.caseStatus ? "Active" : "Closed"}
+              </span>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 mb-6">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 border-b pb-2">
+              Evidence Details
+            </h3>
+            {caseItem.evidences && caseItem.evidences.length > 0 ? (
+              caseItem.evidences.map((evidence, index) => (
+                <div
+                  key={index}
+                  className="border-b last:border-b-0 py-4 grid grid-cols-2 gap-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                      <FileDigit size={16} className="text-blue-500" />
+                      <span className="font-medium">Evidence ID:</span>
+                      <span>{evidence.evidenceId}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                      <FileText size={16} className="text-green-500" />
+                      <span className="font-medium">Filename:</span>
+                      <span>{evidence.data}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                      <Shield size={16} className="text-purple-500" />
+                      <span className="font-medium">Verification Status:</span>
+                      <span
+                        className={`font-semibold ${
+                          evidence.isVerified
+                            ? "text-green-600"
+                            : "text-red-600"
+                        }`}
+                      >
+                        {evidence.isVerified ? "Verified" : "Unverified"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                      <Tag size={16} className="text-orange-500" />
+                      <span className="font-medium">Evidence Type:</span>
+                      <span>
+                        {EvidenceTypeMap[evidence.evidenceType] || "Unknown"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                      <Check size={16} className="text-teal-500" />
+                      <span className="font-medium">Approval Count:</span>
+                      <span>{evidence.approvalCount}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
+                      <Hash size={16} className="text-indigo-500" />
+                      <span className="font-medium">Evidence Hash:</span>
+                      <span className="text-xs">{evidence.evidenceHash}</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-gray-500 text-center">No evidence available</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

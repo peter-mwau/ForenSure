@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import Dashboard from "./Dashboard";
 // import EvidenceVault from "./components/EvidenceVault";
 import ChainOfCustody from "./ChainOfCustody";
+import CasesPage from "./Cases";
 // import BlockchainExplorer from "./components/BlockchainExplorer";
 // import EncryptionManagement from "./components/EncryptionManagement";
 // import DataIntegrity from "./components/DataIntegrity";
@@ -42,6 +43,8 @@ const MasterPage = () => {
     switch (activeSection) {
       case "dashboard":
         return <Dashboard />;
+      case "cases":
+        return <CasesPage />;
       //   case "evidence-vault":
       //     return <EvidenceVault />;
       case "chain-of-custody":

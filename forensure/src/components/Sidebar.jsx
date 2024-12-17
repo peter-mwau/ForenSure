@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import PropTypes from "prop-types";
 
 const Sidebar = ({ setActiveSection }) => {
   const [isExpanded, setIsExpanded] = useState(true);
@@ -24,6 +25,12 @@ const Sidebar = ({ setActiveSection }) => {
           name: "Evidence Vault",
           path: "/evidence-vault",
           section: "evidence-vault",
+        },
+        {
+          icon: <FileText size={24} />,
+          name: "Cases",
+          path: "/cases",
+          section: "cases",
         },
         {
           icon: <FileText size={24} />,
@@ -146,6 +153,12 @@ const Sidebar = ({ setActiveSection }) => {
       )}
     </div>
   );
+};
+
+Sidebar.propTypes = {
+  isExpanded: PropTypes.bool.isRequired,
+  setIsExpanded: PropTypes.func.isRequired,
+  setActiveSection: PropTypes.func.isRequired,
 };
 
 export default Sidebar;

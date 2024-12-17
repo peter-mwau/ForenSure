@@ -149,6 +149,7 @@ contract Forensure is AccessControl {
 
         caseDetails[caseId].evidences.push(newEvidence);
         evidenceDetails[newEvidence.evidenceId] = newEvidence;
+        evidence.push(newEvidence);
 
         emit EvidenceAdded(caseId, data);
 
