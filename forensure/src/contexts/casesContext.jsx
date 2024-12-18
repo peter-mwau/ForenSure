@@ -43,7 +43,7 @@ const CasesProvider = ({ children }) => {
           data: evidence.data,
           isVerified: evidence.isVerified,
           evidenceType: evidence.evidenceType,
-          approvalCount: evidence.approvalCount.toNumber(),
+          approvalCount: Number(evidence.approvalCount),
           evidenceHash: evidence.evidenceHash,
         })),
       }));

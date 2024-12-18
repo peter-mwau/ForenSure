@@ -56,7 +56,7 @@ export default function CaseDetailsPage() {
   );
 
   const handleVerifyEvidence = async (evidenceId) => {
-    if (!isConnected || !address) {
+    if (!isConnected && !address) {
       console.log("Account not connected");
       return;
     }
@@ -114,80 +114,89 @@ export default function CaseDetailsPage() {
             <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 border-b pb-2">
               Evidence Details
             </h3>
-            {success ? (
-              <>
-                <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
-                  <CheckCircle className="h-5 w-5 mr-2" />
-                  <span>{success}</span>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
-                  <AlertCircle className="h-5 w-5 mr-2" />
-                  <span>{error}</span>
-                </div>
-              </>
-            )}
             {caseEvidences.length > 0 ? (
               caseEvidences.map((evidence, index) => (
-                <div
-                  key={index}
-                  className="border-b last:border-b-0 py-4 grid grid-cols-2 gap-4"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                      <FileDigit size={16} className="text-blue-500" />
-                      <span className="font-medium">Evidence ID:</span>
-                      <span>{evidence.id}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                      <FileText size={16} className="text-green-500" />
-                      <span className="font-medium">Filename:</span>
-                      <span>{evidence.data}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                      <Shield size={16} className="text-purple-500" />
-                      <span className="font-medium">Verification Status:</span>
-                      <span
-                        className={`font-semibold ${
-                          evidence.isVerified
-                            ? "text-green-600"
-                            : "text-red-600"
-                        }`}
-                      >
-                        {evidence.isVerified ? "Verified" : "Unverified"}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                      <Tag size={16} className="text-orange-500" />
-                      <span className="font-medium">Evidence Type:</span>
-                      <span>
-                        {EvidenceTypeMap[evidence.evidenceType] || "Unknown"}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                      <Check size={16} className="text-teal-500" />
-                      <span className="font-medium">Approval Count:</span>
-                      <span>{evidence.approvalCount}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
-                      <Hash size={16} className="text-indigo-500" />
-                      <span className="font-medium">Evidence Hash:</span>
-                      <span className="text-xs">{evidence.evidenceHash}</span>
-                    </div>
-                  </div>
-                  {role === "AUDITOR" && (
-                    <button
-                      onClick={() => handleVerifyEvidence(evidence.id)}
-                      className="bg-blue-500 text-white py-2 px-4 rounded-lg w-[20%]"
-                    >
-                      Verify
-                    </button>
+                <>
+                  {success ? (
+                    <>
+                      <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+                        <CheckCircle className="h-5 w-5 mr-2" />
+                        <span>{success}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+                        <AlertCircle className="h-5 w-5 mr-2" />
+                        <span>{error}</span>
+                      </div>
+                    </>
                   )}
-                </div>
+                  <div
+                    key={index}
+                    className="border-b last:border-b-0 py-4 grid grid-cols-2 gap-4"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                        <FileDigit size={16} className="text-blue-500" />
+                        <span className="font-medium">Evidence ID:</span>
+                        <span>{evidence.id}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                        <FileText size={16} className="text-green-500" />
+                        <span className="font-medium">Filename:</span>
+                        <span>{evidence.data}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                        <Shield size={16} className="text-purple-500" />
+                        <span className="font-medium">
+                          Verification Status:
+                        </span>
+                        <span
+                          className={`font-semibold ${
+                            evidence.isVerified
+                              ? "text-green-600"
+                              : "text-red-600"
+                          }`}
+                        >
+                          {evidence.isVerified ? "Verified" : "Unverified"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                        <Tag size={16} className="text-orange-500" />
+                        <span className="font-medium">Evidence Type:</span>
+                        <span>
+                          {EvidenceTypeMap[evidence.evidenceType] || "Unknown"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                        <Check size={16} className="text-teal-500" />
+                        <span className="font-medium">Approval Count:</span>
+                        <span>{evidence.approvalCount}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
+                        <Hash size={16} className="text-indigo-500" />
+                        <span className="font-medium">Evidence Hash:</span>
+                        <span className="text-xs">{evidence.evidenceHash}</span>
+                      </div>
+                    </div>
+                    {role === "AUDITOR" && (
+                      <button
+                        onClick={() => handleVerifyEvidence(evidence.id)}
+                        className={`py-2 px-4 rounded-lg w-[20%] ${
+                          evidence.isVerified
+                            ? "bg-gray-400 text-gray-700 cursor-not-allowed"
+                            : "bg-blue-500 text-white hover:bg-blue-600"
+                        }`}
+                        disabled={evidence.isVerified}
+                      >
+                        {evidence.isVerified ? "Verified" : "Verify"}
+                      </button>
+                    )}
+                  </div>
+                </>
               ))
             ) : (
               <p className="text-gray-500 text-center">No evidence available</p>

@@ -88,6 +88,8 @@ const InvestigationPage = () => {
       setSuccess("Case created successfully!");
       setCreatedCases([...createdCases, newCase]);
       setCurrentCaseId(newCase.caseId);
+      setCaseTitle("");
+      setCaseDescription("");
       setTimeout(() => setCurrentStage("evidence-creation"), 2000);
     } catch (err) {
       console.error("Error creating case:", err);

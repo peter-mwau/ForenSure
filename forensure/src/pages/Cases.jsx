@@ -1,11 +1,13 @@
-import { FolderOpen, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { CasesContext } from "../contexts/casesContext";
 import { useContext } from "react";
+import { Info } from "lucide-react";
 
 export default function CasesPage() {
   const navigate = useNavigate();
   const { cases } = useContext(CasesContext);
+
+  console.log("Cases: ", cases);
 
   const handleViewMore = (caseId) => {
     navigate(`/cases/${caseId}`);
