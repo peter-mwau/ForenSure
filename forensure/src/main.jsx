@@ -7,6 +7,7 @@ import Providers from "./providers/Provider.jsx";
 import CasesProvider from "./contexts/casesContext.jsx";
 import EvidenceProvider from "./contexts/evidencesContext.jsx";
 import { UserProvider } from "./contexts/userContext.jsx";
+import { PinataProvider } from "./contexts/evidenceFilesContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -15,7 +16,9 @@ createRoot(document.getElementById("root")).render(
         <CasesProvider>
           <EvidenceProvider>
             <UserProvider>
-              <App />
+              <PinataProvider>
+                <App />
+              </PinataProvider>
             </UserProvider>
           </EvidenceProvider>
         </CasesProvider>

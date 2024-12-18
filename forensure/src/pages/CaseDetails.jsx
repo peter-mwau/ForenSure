@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import {
   FileText,
@@ -19,6 +19,7 @@ import { useEthersSigner } from "../components/useClientSigner";
 import { ethers } from "ethers";
 import { useAccount } from "wagmi";
 import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
+import { usePinata } from "../contexts/evidenceFilesContext";
 
 const ContractABI = ABI.abi;
 const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
@@ -39,9 +40,33 @@ export default function CaseDetailsPage() {
   const { address, isConnected } = useAccount();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const { pinnedData, fetchFileFromIPFS } = usePinata();
+  const [metadata, setMetadata] = useState([]);
+
+  useEffect(() => {
+    const fetchMetadata = async () => {
+      try {
+        const metadataPromises = pinnedData.map(async (data) => {
+          if (data.mime_type === "application/json") {
+            return await fetchFileFromIPFS(data.ipfs_pin_hash);
+          } else {
+            return data; // Return the file data as is
+          }
+        });
+        const metadataResults = await Promise.all(metadataPromises);
+        setMetadata(metadataResults);
+      } catch (err) {
+        console.error("Error fetching metadata:", err);
+      }
+    };
+
+    fetchMetadata();
+  }, [pinnedData, fetchFileFromIPFS]);
 
   console.log("My Evidences: ", evidences);
   console.log("Role: ", role);
+  console.log("Pinned Data", pinnedData);
+  console.log("Fetched Metadata", metadata);
 
   // Find the case by converting caseId to a number
   const caseItem = cases.find((item) => item.caseId === parseInt(caseId));
@@ -162,6 +187,36 @@ export default function CaseDetailsPage() {
                           {evidence.isVerified ? "Verified" : "Unverified"}
                         </span>
                       </div>
+                      {pinnedData.length > 0 &&
+                        metadata[0].caseId == caseItem.caseId && (
+                          <>
+                            <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
+                              <Hash size={16} className="text-indigo-500" />
+                              <span className="font-medium">FileCiD:</span>
+                              <span className="text-xs">
+                                {pinnedData.ipfs_pin_hash}
+                              </span>
+                            </div>
+                            <div>
+                              {pinnedData[0].type === "image" ? (
+                                <img
+                                  src={`https://gateway.pinata.cloud/ipfs/${pinnedData.ipfs_pin_hash}`}
+                                  alt="Evidence"
+                                  className="w-[200px] h-[100px] m-2 rounded-lg"
+                                />
+                              ) : (
+                                <a
+                                  href={`https://gateway.pinata.cloud/ipfs/${pinnedData.ipfs_pin_hash}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-500 hover:underline"
+                                >
+                                  Download File
+                                </a>
+                              )}
+                            </div>
+                          </>
+                        )}
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
