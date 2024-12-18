@@ -20,6 +20,7 @@ import { ethers } from "ethers";
 import { useAccount } from "wagmi";
 import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
 import { usePinata } from "../contexts/evidenceFilesContext";
+import { QRCodeSVG } from "qrcode.react";
 
 const ContractABI = ABI.abi;
 const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
@@ -231,10 +232,34 @@ export default function CaseDetailsPage() {
                         <span className="font-medium">Approval Count:</span>
                         <span>{evidence.approvalCount}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
-                        <Hash size={16} className="text-indigo-500" />
-                        <span className="font-medium">Evidence Hash:</span>
-                        <span className="text-xs">{evidence.evidenceHash}</span>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
+                          <Hash size={16} className="text-indigo-500" />
+                          <span className="font-medium">Evidence Hash:</span>
+                          <span className="text-xs">
+                            {evidence.evidenceHash}
+                          </span>
+                        </div>
+                        <div className="mt-2">
+                          <QRCodeSVG
+                            value={JSON.stringify({
+                              evidenceId: Number(evidence.id),
+                              caseId: Number(caseItem.caseId),
+                              filename: evidence.data,
+                              evidenceType:
+                                EvidenceTypeMap[evidence.evidenceType] ||
+                                "Unknown",
+                              isVerified: evidence.isVerified,
+                              approvalCount: evidence.approvalCount,
+                              evidenceHash: evidence.evidenceHash,
+                            })}
+                            size={128}
+                            fgColor="#000000"
+                            bgColor="#ffffff"
+                            level="H"
+                            className="shadow-md"
+                          />
+                        </div>
                       </div>
                     </div>
                     {role === "AUDITOR" && (
