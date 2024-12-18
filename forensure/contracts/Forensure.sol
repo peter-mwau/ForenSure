@@ -147,7 +147,17 @@ contract Forensure is AccessControl {
             evidenceHash: keccak256(abi.encodePacked(nextEvidenceId, caseId, data, evidenceType))
         });
 
+        // Update the caseDetails mapping
         caseDetails[caseId].evidences.push(newEvidence);
+
+        // Update the cases array
+        for (uint256 i = 0; i < cases.length; i++) {
+            if (cases[i].caseId == caseId) {
+                cases[i].evidences.push(newEvidence);
+                break;
+            }
+        }
+
         evidenceDetails[newEvidence.evidenceId] = newEvidence;
         evidence.push(newEvidence);
 
@@ -164,10 +174,43 @@ contract Forensure is AccessControl {
         evidenceApprovals[evidenceId][msg.sender] = true;
         evidenceItem.approvalCount++;
 
+        // Update the evidence array
+        for (uint256 i = 0; i < evidence.length; i++) {
+            if (evidence[i].evidenceId == evidenceId) {
+                evidence[i].approvalCount = evidenceItem.approvalCount;
+                break;
+            }
+        }
+
+        // Update the caseDetails mapping
+        for (uint256 i = 0; i < caseDetails[evidenceItem.caseId].evidences.length; i++) {
+            if (caseDetails[evidenceItem.caseId].evidences[i].evidenceId == evidenceId) {
+                caseDetails[evidenceItem.caseId].evidences[i].approvalCount = evidenceItem.approvalCount;
+                break;
+            }
+        }
+
         emit EvidenceApproved(evidenceId, msg.sender);
 
         if (evidenceItem.approvalCount > auditorCount / 2) {
             evidenceItem.isVerified = true;
+
+            // Update the evidence array
+            for (uint256 i = 0; i < evidence.length; i++) {
+                if (evidence[i].evidenceId == evidenceId) {
+                    evidence[i].isVerified = true;
+                    break;
+                }
+            }
+
+            // Update the caseDetails mapping
+            for (uint256 i = 0; i < caseDetails[evidenceItem.caseId].evidences.length; i++) {
+                if (caseDetails[evidenceItem.caseId].evidences[i].evidenceId == evidenceId) {
+                    caseDetails[evidenceItem.caseId].evidences[i].isVerified = true;
+                    break;
+                }
+            }
+
             emit EvidenceVerified(evidenceId);
         }
     }

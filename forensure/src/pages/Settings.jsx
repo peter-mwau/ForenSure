@@ -172,8 +172,37 @@ const InvestigatorsSection = () => {
 const AuditorsSection = () => {
   const [auditorAddress, setAuditorAddress] = useState("");
   const [auditorAddresses, setAuditorAddresses] = useState([]);
+  const { isConnected, address } = useAccount();
+  const signerPromise = useEthersSigner();
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
 
-  const handleAddAuditor = () => {
+  const handleAddAuditor = async () => {
+    if (!isConnected || !address) {
+      setError("Account not connected");
+      return;
+    }
+
+    try {
+      const signer = await signerPromise;
+      const contract = new ethers.Contract(
+        ContractAddress,
+        ContractABI,
+        signer
+      );
+
+      const tx = await contract.addAuditor(auditorAddresses);
+      await tx.wait();
+
+      setSuccess("Auditor(s) added successfully");
+      setAuditorAddresses([]);
+    } catch (error) {
+      console.error("Error adding Auditor:", error);
+      setError("Error adding Auditor: " + error.message);
+    }
+  };
+
+  const appendInvestigatorAddress = () => {
     if (auditorAddress && !auditorAddresses.includes(auditorAddress)) {
       setAuditorAddresses([...auditorAddresses, auditorAddress]);
       setAuditorAddress("");
@@ -182,6 +211,21 @@ const AuditorsSection = () => {
 
   return (
     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
+      {success ? (
+        <>
+          <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+            <CheckCircle className="h-5 w-5 mr-2" />
+            <span>{success}</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+            <AlertCircle className="h-5 w-5 mr-2" />
+            <span>{error}</span>
+          </div>
+        </>
+      )}
       <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
         <Shield className="mr-2 text-blue-500" /> Manage Auditors
       </h2>
@@ -199,7 +243,7 @@ const AuditorsSection = () => {
             focus:ring-blue-500 focus:border-blue-500"
         />
         <button
-          onClick={handleAddAuditor}
+          onClick={appendInvestigatorAddress}
           className="px-4 py-2 bg-blue-500 text-white rounded-md 
             hover:bg-blue-600 transition-colors
             disabled:opacity-50"
@@ -223,6 +267,15 @@ const AuditorsSection = () => {
           </div>
         ))}
       </div>
+      <button
+        onClick={handleAddAuditor}
+        className="px-4 py-2 bg-blue-500 text-white rounded-md 
+            hover:bg-blue-600 transition-colors
+            disabled:opacity-50 mt-3"
+        disabled={auditorAddresses.length === 0}
+      >
+        Add Auditors
+      </button>
     </div>
   );
 };

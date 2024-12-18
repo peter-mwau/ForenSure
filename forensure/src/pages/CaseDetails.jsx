@@ -1,9 +1,27 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useParams } from "react-router-dom";
-import { FileText, Check, X, Shield, Hash, Tag, FileDigit } from "lucide-react";
+import {
+  FileText,
+  Check,
+  X,
+  Shield,
+  Hash,
+  Tag,
+  FileDigit,
+  AlertCircle,
+  CheckCircle,
+} from "lucide-react";
 import { CasesContext } from "../contexts/casesContext";
 import Sidebar from "../components/Sidebar";
 import { EvidencesContext } from "../contexts/evidencesContext";
+import { useUser } from "../contexts/userContext";
+import { useEthersSigner } from "../components/useClientSigner";
+import { ethers } from "ethers";
+import { useAccount } from "wagmi";
+import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
+
+const ContractABI = ABI.abi;
+const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
 
 const EvidenceTypeMap = {
   0: "Image",
@@ -16,8 +34,14 @@ export default function CaseDetailsPage() {
   const { caseId } = useParams();
   const { cases } = useContext(CasesContext);
   const { evidences } = useContext(EvidencesContext);
+  const { role } = useUser();
+  const signerPromise = useEthersSigner();
+  const { address, isConnected } = useAccount();
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   console.log("My Evidences: ", evidences);
+  console.log("Role: ", role);
 
   // Find the case by converting caseId to a number
   const caseItem = cases.find((item) => item.caseId === parseInt(caseId));
@@ -30,6 +54,29 @@ export default function CaseDetailsPage() {
   const caseEvidences = evidences.filter(
     (evidence) => evidence.caseId === caseItem.caseId
   );
+
+  const handleVerifyEvidence = async (evidenceId) => {
+    if (!isConnected || !address) {
+      console.log("Account not connected");
+      return;
+    }
+
+    try {
+      const signer = await signerPromise;
+      const contract = new ethers.Contract(
+        ContractAddress,
+        ContractABI,
+        signer
+      );
+
+      const tx = await contract.approveEvidence(evidenceId);
+      console.log("Transaction Hash:", tx.hash);
+      setSuccess("Evidence verified successfully");
+    } catch (err) {
+      console.log("Error verifying evidence:", err);
+      setError("Error verifying evidence: " + err.message);
+    }
+  };
 
   return (
     <>
@@ -67,6 +114,21 @@ export default function CaseDetailsPage() {
             <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 border-b pb-2">
               Evidence Details
             </h3>
+            {success ? (
+              <>
+                <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+                  <CheckCircle className="h-5 w-5 mr-2" />
+                  <span>{success}</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+                  <AlertCircle className="h-5 w-5 mr-2" />
+                  <span>{error}</span>
+                </div>
+              </>
+            )}
             {caseEvidences.length > 0 ? (
               caseEvidences.map((evidence, index) => (
                 <div
@@ -77,7 +139,7 @@ export default function CaseDetailsPage() {
                     <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                       <FileDigit size={16} className="text-blue-500" />
                       <span className="font-medium">Evidence ID:</span>
-                      <span>{evidence.evidenceId}</span>
+                      <span>{evidence.id}</span>
                     </div>
                     <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                       <FileText size={16} className="text-green-500" />
@@ -117,6 +179,14 @@ export default function CaseDetailsPage() {
                       <span className="text-xs">{evidence.evidenceHash}</span>
                     </div>
                   </div>
+                  {role === "AUDITOR" && (
+                    <button
+                      onClick={() => handleVerifyEvidence(evidence.id)}
+                      className="bg-blue-500 text-white py-2 px-4 rounded-lg w-[20%]"
+                    >
+                      Verify
+                    </button>
+                  )}
                 </div>
               ))
             ) : (
