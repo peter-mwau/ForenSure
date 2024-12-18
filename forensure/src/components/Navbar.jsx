@@ -127,14 +127,9 @@ const Navbar = () => {
       const isVerified = await contract.verifySignature(messageHash, signature);
 
       if (isVerified) {
-        // setVerificationResult("Login successful! Redirecting...");
         setIsLoggedIn(true);
         localStorage.setItem("isLoggedIn", "true");
         localStorage.setItem("userAddress", userAddress);
-
-        // setTimeout(() => {
-        //   navigate("/");
-        // }, 1500);
       } else {
         setVerificationResult("Login failed - signature verification error");
         setIsLoggedIn(false);
@@ -195,7 +190,7 @@ const Navbar = () => {
         {/* Navigation Links */}
         <div className="flex space-x-6">
           <Link
-            to="/home"
+            to="/"
             className="text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400 transition-colors"
           >
             Home

@@ -181,33 +181,52 @@ export default function CaseDetailsPage() {
                         <span
                           className={`font-semibold ${
                             evidence.isVerified
-                              ? "text-green-600"
-                              : "text-red-600"
+                              ? "text-green-600 bg-green-200 rounded-3xl px-2"
+                              : "text-red-600 bg-red-200 rounded-3xl px-2"
                           }`}
                         >
                           {evidence.isVerified ? "Verified" : "Unverified"}
                         </span>
                       </div>
                       {pinnedData.length > 0 &&
-                        metadata[0]?.caseId == caseItem?.caseId && (
+                        pinnedData.some(
+                          (data) => data.metadata?.name === evidence.data
+                        ) && (
                           <>
                             <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
                               <Hash size={16} className="text-indigo-500" />
                               <span className="font-medium">FileCiD:</span>
                               <span className="text-xs">
-                                {pinnedData.ipfs_pin_hash}
+                                {
+                                  pinnedData.find(
+                                    (data) =>
+                                      data.metadata?.name === evidence.data
+                                  )?.ipfs_pin_hash
+                                }
                               </span>
                             </div>
                             <div>
-                              {pinnedData[0].type === "image" ? (
+                              {pinnedData.find(
+                                (data) => data.metadata?.name === evidence.data
+                              )?.mime_type === "image/jpeg" ? (
                                 <img
-                                  src={`https://gateway.pinata.cloud/ipfs/${pinnedData.ipfs_pin_hash}`}
+                                  src={`https://gateway.pinata.cloud/ipfs/${
+                                    pinnedData.find(
+                                      (data) =>
+                                        data.metadata?.name === evidence.data
+                                    )?.ipfs_pin_hash
+                                  }`}
                                   alt="Evidence"
                                   className="w-[200px] h-[100px] m-2 rounded-lg"
                                 />
                               ) : (
                                 <a
-                                  href={`https://gateway.pinata.cloud/ipfs/${pinnedData.ipfs_pin_hash}`}
+                                  href={`https://gateway.pinata.cloud/ipfs/${
+                                    pinnedData.find(
+                                      (data) =>
+                                        data.metadata?.name === evidence.data
+                                    )?.ipfs_pin_hash
+                                  }`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-blue-500 hover:underline"

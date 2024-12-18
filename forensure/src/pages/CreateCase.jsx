@@ -182,8 +182,8 @@ const InvestigationPage = () => {
   // Render Dynamic Evidence Input Fields
   const renderEvidenceFields = () => {
     const iconClasses = "w-6 h-6 text-blue-500 mr-2";
-    const inputClasses =
-      "w-full p-3 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-2 focus:ring-blue-500 focus:outline-none";
+    // const inputClasses =
+    //   "w-full p-3 bg-gray-700 border border-gray-600 rounded-md text-white focus:ring-2 focus:ring-blue-500 focus:outline-none";
 
     const fileInputVariants = {
       [EvidenceType.IMAGE]: {
