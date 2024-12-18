@@ -189,7 +189,7 @@ export default function CaseDetailsPage() {
                         </span>
                       </div>
                       {pinnedData.length > 0 &&
-                        metadata[0].caseId == caseItem.caseId && (
+                        metadata[0]?.caseId == caseItem?.caseId && (
                           <>
                             <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300 truncate">
                               <Hash size={16} className="text-indigo-500" />

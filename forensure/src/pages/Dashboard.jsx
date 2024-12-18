@@ -9,6 +9,9 @@ import {
   BarChart3,
 } from "lucide-react";
 import PropTypes from "prop-types";
+import { useAccount, usePublicClient } from "wagmi";
+import { useEffect, useState, useContext } from "react";
+import { EvidencesContext } from "../contexts/evidencesContext";
 
 const DashboardCard = ({ icon, title, value, change, positive = true }) => (
   <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 hover:shadow-lg transition-all">
@@ -63,6 +66,34 @@ RecentActivityItem.propTypes = {
 };
 
 const Dashboard = () => {
+  const [totalTransactions, setTotalTransactions] = useState(0);
+  const { address, isConnected } = useAccount();
+  const publicClient = usePublicClient();
+  const { evidences } = useContext(EvidencesContext);
+
+  useEffect(() => {
+    const fetchTotalTransactions = async () => {
+      if (!isConnected || !address) {
+        return; // or handle disconnected state
+      }
+
+      try {
+        const blockNumber = await publicClient.getBlockNumber();
+        const block = await publicClient.getBlock({
+          blockNumber,
+        });
+        setTotalTransactions(block.transactions.length);
+        console.log("Total Transactions: ", totalTransactions);
+      } catch (error) {
+        console.error("Error fetching transactions:", error);
+      }
+    };
+
+    if (isConnected) {
+      fetchTotalTransactions();
+    }
+  }, [isConnected, address, publicClient]);
+
   return (
     <div className="space-y-6 pt-[100px]">
       {/* Dashboard Header */}
@@ -80,7 +111,7 @@ const Dashboard = () => {
         <DashboardCard
           icon={<Shield size={24} className="text-blue-500" />}
           title="Total Investigations"
-          value="42"
+          value={evidences.length.toString()}
           change={15}
         />
         <DashboardCard
