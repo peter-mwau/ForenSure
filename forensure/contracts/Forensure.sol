@@ -35,6 +35,8 @@ contract Forensure is AccessControl {
         EvidenceType evidenceType;
         uint256 approvalCount;
         bytes32 evidenceHash;
+        string location;
+        uint256 timeCollected;
     }
 
     Case[] public cases;
@@ -134,7 +136,7 @@ contract Forensure is AccessControl {
     }
 
     // function to add evidence or data to a case
-    function addEvidence(uint256 caseId, string memory data, EvidenceType evidenceType) external onlyRole(INVESTIGATOR_ROLE) caseOngoing(caseId) returns(bool) {
+    function addEvidence(uint256 caseId, string memory data, EvidenceType evidenceType, string memory location) external onlyRole(INVESTIGATOR_ROLE) caseOngoing(caseId) returns(bool) {
         require(caseDetails[caseId].caseId != 0, "Case does not exist");
 
         Evidence memory newEvidence = Evidence({
@@ -144,7 +146,9 @@ contract Forensure is AccessControl {
             isVerified: false,
             evidenceType: evidenceType,
             approvalCount: 0,
-            evidenceHash: keccak256(abi.encodePacked(nextEvidenceId, caseId, data, evidenceType))
+            location: location,
+            timeCollected: block.timestamp,
+            evidenceHash: keccak256(abi.encodePacked(nextEvidenceId, caseId, data, evidenceType, location, block.timestamp))
         });
 
         // Update the caseDetails mapping

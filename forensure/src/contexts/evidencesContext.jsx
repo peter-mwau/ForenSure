@@ -40,6 +40,8 @@ const EvidencesProvider = ({ children }) => {
         evidenceType: Number(evidence.evidenceType),
         approvalCount: Number(evidence.approvalCount),
         evidenceHash: evidence.evidenceHash,
+        location: evidence.location,
+        timeCollected: evidence.timeCollected,
       }));
 
       setEvidences(formattedEvidences);

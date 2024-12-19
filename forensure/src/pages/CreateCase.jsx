@@ -44,6 +44,7 @@ const InvestigationPage = () => {
   const [error, setError] = useState("");
   const { cases } = useContext(CasesContext);
   const [caseId, setCaseId] = useState(null);
+  const [location, setLocation] = useState("");
 
   useEffect(() => {
     setCurrentStage("case-creation");
@@ -143,7 +144,8 @@ const InvestigationPage = () => {
       const tx = await contract.addEvidence(
         caseId,
         evidenceData,
-        evidenceTypeEnum[evidenceType]
+        evidenceTypeEnum[evidenceType],
+        location
       );
       await tx.wait();
 
@@ -246,20 +248,19 @@ const InvestigationPage = () => {
         <h2 className="text-2xl font-bold">Create New Investigation Case</h2>
       </div>
       <div className="p-6 space-y-6">
-        {success ? (
-          <>
-            <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+        {(success || error) && (
+          <div
+            className={`mb-4 p-4 rounded-lg flex items-center ${
+              success ? "bg-green-50 text-green-600" : "bg-red-50 text-red-700"
+            }`}
+          >
+            {success ? (
               <CheckCircle className="h-5 w-5 mr-2" />
-              <span>{success}</span>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+            ) : (
               <AlertCircle className="h-5 w-5 mr-2" />
-              <span>{error}</span>
-            </div>
-          </>
+            )}
+            <span>{success || error}</span>
+          </div>
         )}
         <div className="space-y-2">
           <label className="dark:text-white text-gray-800 font-semibold">
@@ -308,20 +309,19 @@ const InvestigationPage = () => {
         <FileText className="w-10 h-10 mr-4" />
         <h2 className="text-2xl font-bold">Add Evidence to Case</h2>
       </div>
-      {success ? (
-        <>
-          <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+      {(success || error) && (
+        <div
+          className={`mb-4 p-4 rounded-lg flex items-center ${
+            success ? "bg-green-50 text-green-600" : "bg-red-50 text-red-700"
+          }`}
+        >
+          {success ? (
             <CheckCircle className="h-5 w-5 mr-2" />
-            <span>{success}</span>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+          ) : (
             <AlertCircle className="h-5 w-5 mr-2" />
-            <span>{error}</span>
-          </div>
-        </>
+          )}
+          <span>{success || error}</span>
+        </div>
       )}
       {/* select case */}
       <div className="gap-5 mt-5 space-y-3">
@@ -340,6 +340,20 @@ const InvestigationPage = () => {
             </option>
           ))}
         </select>
+      </div>
+
+      {/* //location */}
+      <div className="gap-5 mt-5 space-y-3">
+        <label className="block text-md font-medium text-gray-700 dark:text-gray-300">
+          Location
+        </label>
+        <input
+          type="text"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          className="w-full p-3 border rounded-lg"
+          placeholder="Enter the location e.g Local Drive or Physical Place"
+        />
       </div>
 
       <div className="p-6 space-y-6">

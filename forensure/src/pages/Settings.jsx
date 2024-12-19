@@ -99,20 +99,19 @@ const InvestigatorsSection = () => {
 
   return (
     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-      {success ? (
-        <>
-          <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+      {(success || error) && (
+        <div
+          className={`mb-4 p-4 rounded-lg flex items-center ${
+            success ? "bg-green-50 text-green-600" : "bg-red-50 text-red-700"
+          }`}
+        >
+          {success ? (
             <CheckCircle className="h-5 w-5 mr-2" />
-            <span>{success}</span>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+          ) : (
             <AlertCircle className="h-5 w-5 mr-2" />
-            <span>{error}</span>
-          </div>
-        </>
+          )}
+          <span>{success || error}</span>
+        </div>
       )}
       <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
         <UserPlus className="mr-2 text-blue-500" /> Manage Investigators
@@ -211,20 +210,19 @@ const AuditorsSection = () => {
 
   return (
     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
-      {success ? (
-        <>
-          <div className="bg-green-50 p-4 rounded-lg flex items-center text-green-600">
+      {(success || error) && (
+        <div
+          className={`mb-4 p-4 rounded-lg flex items-center ${
+            success ? "bg-green-50 text-green-600" : "bg-red-50 text-red-700"
+          }`}
+        >
+          {success ? (
             <CheckCircle className="h-5 w-5 mr-2" />
-            <span>{success}</span>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="bg-red-50 p-4 rounded-lg flex items-center text-red-700">
+          ) : (
             <AlertCircle className="h-5 w-5 mr-2" />
-            <span>{error}</span>
-          </div>
-        </>
+          )}
+          <span>{success || error}</span>
+        </div>
       )}
       <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
         <Shield className="mr-2 text-blue-500" /> Manage Auditors
