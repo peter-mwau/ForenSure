@@ -5,7 +5,6 @@ import {
   FileText,
   Layers,
   Lock,
-  Database,
   VerifiedIcon,
   Settings,
   ChevronLeft,
@@ -33,16 +32,10 @@ const Sidebar = ({ setActiveSection }) => {
           section: "cases",
         },
         {
-          icon: <FileText size={24} />,
+          icon: <Layers size={24} />,
           name: "Chain of Custody",
           path: "/chain-of-custody",
           section: "chain-of-custody",
-        },
-        {
-          icon: <Layers size={24} />,
-          name: "Blockchain Explorer",
-          path: "/blockchain-explorer",
-          section: "blockchain-explorer",
         },
       ],
     },
@@ -54,12 +47,6 @@ const Sidebar = ({ setActiveSection }) => {
           name: "Encryption",
           path: "/encryption-management",
           section: "encryption",
-        },
-        {
-          icon: <Database size={24} />,
-          name: "Data Integrity",
-          path: "/data-integrity",
-          section: "data-integrity",
         },
         {
           icon: <VerifiedIcon size={24} />,

@@ -2,13 +2,10 @@ import { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import Dashboard from "./Dashboard";
-// import EvidenceVault from "./components/EvidenceVault";
 import ChainOfCustody from "./ChainOfCustody";
 import CasesPage from "./Cases";
-// import BlockchainExplorer from "./components/BlockchainExplorer";
 // import EncryptionManagement from "./components/EncryptionManagement";
-// import DataIntegrity from "./components/DataIntegrity";
-// import Verification from "./components/Verification";
+import VerificationPage from "./VerificationPage";
 import SettingsPage from "./Settings";
 import InvestigationPage from "./CreateCase";
 import PropTypes from "prop-types";
@@ -45,18 +42,12 @@ const MasterPage = () => {
         return <Dashboard />;
       case "cases":
         return <CasesPage />;
-      //   case "evidence-vault":
-      //     return <EvidenceVault />;
       case "chain-of-custody":
         return <ChainOfCustody />;
-      //   case "blockchain-explorer":
-      //     return <BlockchainExplorer />;
       //   case "encryption":
       //     return <EncryptionManagement />;
-      //   case "data-integrity":
-      //     return <DataIntegrity />;
-      //   case "verification":
-      //     return <Verification />;
+      case "verification":
+        return <VerificationPage />;
       case "settings":
         return <SettingsPage />;
       case "new-investigation":
