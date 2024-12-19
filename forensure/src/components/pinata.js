@@ -16,7 +16,9 @@ export const uploadFileToPinata = async (file) => {
 
     try {
         const response = await axios.post(url, formData, {
-            maxBodyLength: Infinity,
+            maxContentLength: 'Infinity', // Increase the maximum content length
+            maxBodyLength: 'Infinity', // Increase the maximum body length
+            timeout: 600000,
             headers: {
                 'Content-Type': `multipart/form-data; boundary=${formData._boundary}`,
                 pinata_api_key: pinataApiKey,
@@ -36,6 +38,9 @@ export const uploadMetadataToIPFS = async (metadata) => {
 
     try {
         const response = await axios.post(url, metadata, {
+            maxContentLength: 'Infinity', // Increase the maximum content length
+            maxBodyLength: 'Infinity', // Increase the maximum body length
+            timeout: 600000,
             headers: {
                 'Content-Type': 'application/json',
                 pinata_api_key: pinataApiKey,

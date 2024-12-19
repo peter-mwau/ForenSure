@@ -17,5 +17,10 @@ export default defineConfig({
         global: 'globalThis',
       },
     },
+    include: ['@ffmpeg/ffmpeg'],
+  },
+  build: {
+    // Enable WASM support
+    target: 'esnext',
   },
 });

@@ -17,6 +17,7 @@ import { useAccount } from "wagmi";
 import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
 import { CasesContext } from "../contexts/casesContext";
 import { uploadFileToPinata, uploadMetadataToIPFS } from "../components/pinata";
+// import { createFFmpeg, fetchFile } from "@ffmpeg/ffmpeg";
 
 const ContractABI = ABI.abi;
 const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
@@ -98,6 +99,50 @@ const InvestigationPage = () => {
     }
   };
 
+  // async function compressMedia(file) {
+  //   if (
+  //     !file ||
+  //     (file.type.indexOf("video") === -1 && file.type.indexOf("audio") === -1)
+  //   ) {
+  //     return file; // Return the original file if not a video or audio
+  //   }
+
+  //   const ffmpeg = createFFmpeg({ log: true });
+
+  //   try {
+  //     await ffmpeg.load();
+  //     const fileName = file.name;
+
+  //     // Load the file into FFmpeg
+  //     ffmpeg.FS("writeFile", fileName, await fetchFile(file));
+
+  //     // Compress the file: you can adjust the output format and compression settings
+  //     const outputName = `compressed_${fileName}`;
+  //     await ffmpeg.run(
+  //       "-i",
+  //       fileName,
+  //       "-b:v",
+  //       "1M",
+  //       "-b:a",
+  //       "128k",
+  //       outputName
+  //     );
+
+  //     // Retrieve the compressed file
+  //     const data = ffmpeg.FS("readFile", outputName);
+
+  //     // Create a Blob from the compressed file
+  //     const compressedFile = new Blob([data.buffer], { type: file.type });
+
+  //     return new File([compressedFile], outputName, { type: file.type });
+  //   } catch (error) {
+  //     console.error("Error during media compression:", error);
+  //     return file; // Return the original file in case of errors
+  //   } finally {
+  //     ffmpeg.FS("unlink", file.name);
+  //   }
+  // }
+
   const handleEvidenceCreation = async () => {
     if (!evidenceType || !evidenceData) {
       alert("Please fill in all evidence details");
@@ -115,7 +160,14 @@ const InvestigationPage = () => {
     }
 
     try {
+      // const compressedFile =
+      //   fileUpload.type.indexOf("video") !== -1 ||
+      //   fileUpload.type.indexOf("audio") !== -1
+      //     ? await compressMedia(fileUpload)
+      //     : fileUpload;
+
       const fileCiD = await uploadFileToPinata(fileUpload);
+
       console.log("File uploaded to Pinata with CID:", fileCiD);
 
       const metadata = {
