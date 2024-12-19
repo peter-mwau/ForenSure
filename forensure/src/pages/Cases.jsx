@@ -14,7 +14,7 @@ export default function CasesPage() {
   };
 
   return (
-    <div className="p-6 bg-gray-100 dark:bg-gray-900 min-h-screen pt-[100px]">
+    <div className="p-6 min-h-screen pt-[100px]">
       <h1 className="text-3xl font-bold text-gray-800 mb-6 dark:text-gray-100">
         Active Cases
       </h1>

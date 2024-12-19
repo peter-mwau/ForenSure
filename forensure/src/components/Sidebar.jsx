@@ -9,6 +9,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  CloudAlert,
 } from "lucide-react";
 import PropTypes from "prop-types";
 
@@ -64,6 +65,13 @@ const Sidebar = ({ setActiveSection }) => {
           name: "System Settings",
           path: "/settings",
           section: "settings",
+        },
+        //help
+        {
+          icon: <CloudAlert size={24} />,
+          name: "Help",
+          path: "/help",
+          section: "help",
         },
       ],
     },

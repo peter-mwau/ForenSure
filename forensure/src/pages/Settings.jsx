@@ -453,9 +453,9 @@ const SettingsPage = () => {
   };
 
   return (
-    <div className="p-6 bg-gray-100 dark:bg-gray-900 min-h-screen pt-[100px]">
+    <div className="p-6 dark:bg-transparent min-h-screen pt-[100px]">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-blue-500 dark:text-blue-400 mb-6">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-200 mb-6">
           Settings
         </h1>
 

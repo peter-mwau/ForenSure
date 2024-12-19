@@ -7,6 +7,7 @@ import CasesPage from "./Cases";
 // import EncryptionManagement from "./components/EncryptionManagement";
 import VerificationPage from "./VerificationPage";
 import SettingsPage from "./Settings";
+import HelpPage from "./HelpPage";
 import InvestigationPage from "./CreateCase";
 import PropTypes from "prop-types";
 
@@ -50,6 +51,8 @@ const MasterPage = () => {
         return <VerificationPage />;
       case "settings":
         return <SettingsPage />;
+      case "help":
+        return <HelpPage />;
       case "new-investigation":
         return <InvestigationPage />;
       default:
