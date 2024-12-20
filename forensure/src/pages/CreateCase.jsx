@@ -17,7 +17,7 @@ import { useAccount } from "wagmi";
 import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
 import { CasesContext } from "../contexts/casesContext";
 import { uploadFileToPinata, uploadMetadataToIPFS } from "../components/pinata";
-// import { createFFmpeg, fetchFile } from "@ffmpeg/ffmpeg";
+import { encrypt } from "../components/cbcAES";
 
 const ContractABI = ABI.abi;
 const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
@@ -46,6 +46,8 @@ const InvestigationPage = () => {
   const { cases } = useContext(CasesContext);
   const [caseId, setCaseId] = useState(null);
   const [location, setLocation] = useState("");
+
+  const key = import.meta.env.VITE_APP_ENCRYPTION_KEY;
 
   useEffect(() => {
     setCurrentStage("case-creation");
@@ -99,50 +101,6 @@ const InvestigationPage = () => {
     }
   };
 
-  // async function compressMedia(file) {
-  //   if (
-  //     !file ||
-  //     (file.type.indexOf("video") === -1 && file.type.indexOf("audio") === -1)
-  //   ) {
-  //     return file; // Return the original file if not a video or audio
-  //   }
-
-  //   const ffmpeg = createFFmpeg({ log: true });
-
-  //   try {
-  //     await ffmpeg.load();
-  //     const fileName = file.name;
-
-  //     // Load the file into FFmpeg
-  //     ffmpeg.FS("writeFile", fileName, await fetchFile(file));
-
-  //     // Compress the file: you can adjust the output format and compression settings
-  //     const outputName = `compressed_${fileName}`;
-  //     await ffmpeg.run(
-  //       "-i",
-  //       fileName,
-  //       "-b:v",
-  //       "1M",
-  //       "-b:a",
-  //       "128k",
-  //       outputName
-  //     );
-
-  //     // Retrieve the compressed file
-  //     const data = ffmpeg.FS("readFile", outputName);
-
-  //     // Create a Blob from the compressed file
-  //     const compressedFile = new Blob([data.buffer], { type: file.type });
-
-  //     return new File([compressedFile], outputName, { type: file.type });
-  //   } catch (error) {
-  //     console.error("Error during media compression:", error);
-  //     return file; // Return the original file in case of errors
-  //   } finally {
-  //     ffmpeg.FS("unlink", file.name);
-  //   }
-  // }
-
   const handleEvidenceCreation = async () => {
     if (!evidenceType || !evidenceData) {
       alert("Please fill in all evidence details");
@@ -195,9 +153,9 @@ const InvestigationPage = () => {
 
       const tx = await contract.addEvidence(
         caseId,
-        evidenceData,
-        evidenceTypeEnum[evidenceType],
-        location
+        encrypt(evidenceData, key),
+        encrypt(evidenceTypeEnum[evidenceType]),
+        encrypt(location, key)
       );
       await tx.wait();
 

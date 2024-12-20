@@ -27,6 +27,7 @@ import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
 import { usePinata } from "../contexts/evidenceFilesContext";
 import { QRCodeSVG } from "qrcode.react";
 import { MdPlace } from "react-icons/md";
+// import { encrypt, decrypt } from "../components/cbcAES";
 
 const ContractABI = ABI.abi;
 const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
@@ -51,6 +52,8 @@ export default function CaseDetailsPage() {
   const [metadata, setMetadata] = useState([]);
   const [selectedQR, setSelectedQR] = useState(null);
   const [copiedHash, setCopiedHash] = useState("");
+
+  // const key = import.meta.env.VITE_APP_ENCRYPTION_KEY;
 
   console.log("Metadata: ", metadata);
 
@@ -112,6 +115,16 @@ export default function CaseDetailsPage() {
     setCopiedHash(type);
     setTimeout(() => setCopiedHash(""), 2000);
   };
+
+  // const encryptedData = encrypt(
+  //   plainText,
+  //   import.meta.env.VITE_APP_ENCRYPTION_KEY
+  // );
+
+  // const decryptedData = decrypt(
+  //   cipherText,
+  //   import.meta.env.VITE_APP_ENCRYPTION_KEY
+  // );
 
   return (
     <>
