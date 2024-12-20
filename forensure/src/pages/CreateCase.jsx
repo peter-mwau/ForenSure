@@ -154,7 +154,7 @@ const InvestigationPage = () => {
       const tx = await contract.addEvidence(
         caseId,
         encrypt(evidenceData, key),
-        encrypt(evidenceTypeEnum[evidenceType]),
+        evidenceTypeEnum[evidenceType],
         encrypt(location, key)
       );
       await tx.wait();

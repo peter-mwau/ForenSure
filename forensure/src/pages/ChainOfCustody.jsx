@@ -9,6 +9,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { EvidencesContext } from "../contexts/evidencesContext";
+import { decrypt } from "../components/cbcAES";
 
 const EvidenceTypeMap = {
   0: "Image",
@@ -23,6 +24,8 @@ const ChainOfCustody = () => {
   const [filterType, setFilterType] = useState("All");
   const [selectedEvidence, setSelectedEvidence] = useState(null);
   const { evidences } = useContext(EvidencesContext);
+
+  const key = import.meta.env.VITE_APP_ENCRYPTION_KEY;
 
   // Memoized filtered and searched evidences
   const filteredEvidences = useMemo(() => {
@@ -157,8 +160,12 @@ const ChainOfCustody = () => {
                   <td className="p-4 text-sm text-gray-800 dark:text-white">
                     #{evidence.id}
                   </td>
-                  <td className="p-4 text-sm text-gray-800 dark:text-white">
-                    {evidence.data}
+                  <td className="p-4 text-sm text-gray-800 max-w-[200px] overflow-hidden dark:text-white">
+                    {!evidence.isVerified ? (
+                      <span className="truncate">{evidence.data}</span>
+                    ) : (
+                      <span>{decrypt(evidence.data, key)}</span>
+                    )}
                   </td>
                   <td className="p-4 text-sm text-gray-500 dark:text-gray-300">
                     <span className="inline-flex items-center">
@@ -227,7 +234,15 @@ const ChainOfCustody = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 animate-fadeIn">
           <h2 className="text-xl font-semibold text-gray-800 dark:text-white mb-6 flex items-center">
             <Clock className="mr-3 text-blue-500" size={24} />
-            Chain of Custody: {selectedEvidence.data} (#{selectedEvidence.id})
+            Chain of Custody:{" "}
+            {selectedEvidence.isVerified ? (
+              <span>{decrypt(selectedEvidence.data, key)}</span>
+            ) : (
+              <span className="truncate max-w-[300px]">
+                {selectedEvidence.data}
+              </span>
+            )}{" "}
+            (#{selectedEvidence.id})
           </h2>
 
           <div className="space-y-4">
@@ -242,7 +257,14 @@ const ChainOfCustody = () => {
                   ).toLocaleString()}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">
-                  Location: {selectedEvidence.location || "Not specified"}
+                  Location:{" "}
+                  {selectedEvidence.isVerified
+                    ? decrypt(selectedEvidence.location, key)
+                    : (
+                        <span className="truncate max-w-[300px]">
+                          {selectedEvidence.location}
+                        </span>
+                      ) || "Not specified"}
                 </p>
               </div>
             </div>

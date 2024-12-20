@@ -14,6 +14,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { EvidencesContext } from "../contexts/evidencesContext";
+import { decrypt } from "../components/cbcAES";
 
 const EvidenceTypeMap = {
   0: "Image",
@@ -27,6 +28,8 @@ const VerificationPage = () => {
   const [filterType, setFilterType] = useState("All");
   const [selectedEvidence, setSelectedEvidence] = useState(null);
   const { evidences } = useContext(EvidencesContext);
+
+  const key = import.meta.env.VITE_APP_ENCRYPTION_KEY;
 
   // Get only verified evidences
   const verifiedEvidences = useMemo(() => {
@@ -161,7 +164,7 @@ const VerificationPage = () => {
               </div>
 
               <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2 truncate">
-                {evidence.data}
+                {decrypt(evidence.data, key)}
               </h3>
 
               <div className="space-y-2">

@@ -27,7 +27,7 @@ import ABI from "../artifacts/contracts/Forensure.sol/Forensure.json";
 import { usePinata } from "../contexts/evidenceFilesContext";
 import { QRCodeSVG } from "qrcode.react";
 import { MdPlace } from "react-icons/md";
-// import { encrypt, decrypt } from "../components/cbcAES";
+import { decrypt } from "../components/cbcAES";
 
 const ContractABI = ABI.abi;
 const ContractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
@@ -53,7 +53,7 @@ export default function CaseDetailsPage() {
   const [selectedQR, setSelectedQR] = useState(null);
   const [copiedHash, setCopiedHash] = useState("");
 
-  // const key = import.meta.env.VITE_APP_ENCRYPTION_KEY;
+  const key = import.meta.env.VITE_APP_ENCRYPTION_KEY;
 
   console.log("Metadata: ", metadata);
 
@@ -115,16 +115,6 @@ export default function CaseDetailsPage() {
     setCopiedHash(type);
     setTimeout(() => setCopiedHash(""), 2000);
   };
-
-  // const encryptedData = encrypt(
-  //   plainText,
-  //   import.meta.env.VITE_APP_ENCRYPTION_KEY
-  // );
-
-  // const decryptedData = decrypt(
-  //   cipherText,
-  //   import.meta.env.VITE_APP_ENCRYPTION_KEY
-  // );
 
   return (
     <>
@@ -192,7 +182,13 @@ export default function CaseDetailsPage() {
                         <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                           <FileText size={18} className="text-green-500" />
                           <span className="font-medium">Filename:</span>
-                          <span>{evidence.data}</span>
+                          {!evidence.isVerified ? (
+                            <span className="text-sm truncate max-w-[200px]">
+                              {evidence.data}
+                            </span>
+                          ) : (
+                            <span>{decrypt(evidence.data, key)}</span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -213,7 +209,9 @@ export default function CaseDetailsPage() {
 
                         {pinnedData.length > 0 &&
                           pinnedData.some(
-                            (data) => data.metadata?.name === evidence.data
+                            (data) =>
+                              data.metadata?.name ===
+                              decrypt(evidence.data, key)
                           ) && (
                             <>
                               <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
@@ -224,7 +222,8 @@ export default function CaseDetailsPage() {
                                     {
                                       pinnedData.find(
                                         (data) =>
-                                          data.metadata?.name === evidence.data
+                                          data.metadata?.name ===
+                                          decrypt(evidence.data, key)
                                       )?.ipfs_pin_hash
                                     }
                                   </span>
@@ -234,7 +233,7 @@ export default function CaseDetailsPage() {
                                         pinnedData.find(
                                           (data) =>
                                             data.metadata?.name ===
-                                            evidence.data
+                                            decrypt(evidence.data, key)
                                         )?.ipfs_pin_hash,
                                         "fileCid"
                                       )
@@ -256,14 +255,15 @@ export default function CaseDetailsPage() {
                                 <div className="mt-4">
                                   {pinnedData.find(
                                     (data) =>
-                                      data.metadata?.name === evidence.data
+                                      data.metadata?.name ===
+                                      decrypt(evidence.data, key)
                                   )?.mime_type === "image/jpeg" ? (
                                     <img
                                       src={`https://gateway.pinata.cloud/ipfs/${
                                         pinnedData.find(
                                           (data) =>
                                             data.metadata?.name ===
-                                            evidence.data
+                                            decrypt(evidence.data, key)
                                         )?.ipfs_pin_hash
                                       }`}
                                       alt="Evidence"
@@ -275,7 +275,7 @@ export default function CaseDetailsPage() {
                                         pinnedData.find(
                                           (data) =>
                                             data.metadata?.name ===
-                                            evidence.data
+                                            decrypt(evidence.data, key)
                                         )?.ipfs_pin_hash
                                       }`}
                                       target="_blank"
@@ -317,7 +317,13 @@ export default function CaseDetailsPage() {
                         <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
                           <MdPlace size={18} className="text-red-500" />
                           <span className="font-medium">Location:</span>
-                          <span>{evidence.location}</span>
+                          {!evidence.isVerified ? (
+                            <span className="text-sm truncate max-w-[200px]">
+                              {evidence.location}
+                            </span>
+                          ) : (
+                            <span>{decrypt(evidence.location, key)}</span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
@@ -367,13 +373,16 @@ export default function CaseDetailsPage() {
                                 value={JSON.stringify({
                                   evidenceId: Number(evidence.id),
                                   caseId: Number(caseItem.caseId),
-                                  filename: evidence.data,
+                                  filename: decrypt(evidence.data, key),
                                   evidenceType:
                                     EvidenceTypeMap[evidence.evidenceType] ||
                                     "Unknown",
                                   isVerified: evidence.isVerified,
                                   approvalCount: evidence.approvalCount,
                                   evidenceHash: evidence.evidenceHash,
+                                  timeCollected: new Date(
+                                    Number(evidence.timeCollected) * 1000
+                                  ).toLocaleString(),
                                 })}
                                 size={50}
                                 level="H"
@@ -437,7 +446,10 @@ export default function CaseDetailsPage() {
               value={JSON.stringify({
                 evidenceId: Number(selectedQR),
                 caseId: Number(caseItem.caseId),
-                filename: caseEvidences.find((e) => e.id === selectedQR)?.data,
+                filename: decrypt(
+                  caseEvidences.find((e) => e.id === selectedQR)?.data,
+                  key
+                ),
                 evidenceType:
                   EvidenceTypeMap[
                     caseEvidences.find((e) => e.id === selectedQR)?.evidenceType
@@ -448,6 +460,11 @@ export default function CaseDetailsPage() {
                   ?.approvalCount,
                 evidenceHash: caseEvidences.find((e) => e.id === selectedQR)
                   ?.evidenceHash,
+                timeCollected: new Date(
+                  Number(
+                    caseEvidences.find((e) => e.id === selectedQR).timeCollected
+                  ) * 1000
+                ).toLocaleString(),
               })}
               size={300}
               level="H"
