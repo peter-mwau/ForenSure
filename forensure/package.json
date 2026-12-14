@@ -28,6 +28,7 @@
     "react-router-dom": "^7.0.2",
     "viem": "^2.21.55",
     "vite-plugin-node-stdlib-browser": "^0.2.1",
+    "vite-plugin-pwa": "^2.0.0",
     "wagmi": "^2.14.1"
   },
   "devDependencies": {
