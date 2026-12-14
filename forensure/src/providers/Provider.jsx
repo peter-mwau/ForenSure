@@ -20,7 +20,9 @@ import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 export default function Providers({ children }) {
   const config = getDefaultConfig({
     appName: "My RainbowKit App",
-    projectId: "1e91e33eb8db73af7f34de8d02fb03f1",
+    projectId:
+      import.meta.env.VITE_APP_RAINBOW_KIT_API_KEY ||
+      "1e91e33eb8db73af7f34de8d02fb03f1",
     chains: [
       sepolia,
       mainnet,
