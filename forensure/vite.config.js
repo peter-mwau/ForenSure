@@ -71,6 +71,10 @@ export default defineConfig({
         }
       ]
     },
+    workbox: {
+      // Increase the precache size limit to 3 MiB (or more if needed)
+      maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+    },
   })
   ],
   resolve: {

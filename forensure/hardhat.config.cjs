@@ -9,10 +9,15 @@ module.exports = {
     hardhat: {
       chainId: 31337,
     },
-    skale: {
-      url: process.env.VITE_APP_RPC_URL,
-      accounts: [process.env.VITE_APP_PRIVATE_KEY],
-      chainId: 1020352220,
+    // skale: {
+    //   url: process.env.RPC_URL,
+    //   accounts: [process.env.PRIVATE_KEY],
+    //   chainId: 1020352220,
+    // },
+    sepolia: {
+      url: process.env.RPC_URL || "https://sepolia.infura.io/v3/52e4f681363741bb8d413249b9beb2ba",
+      accounts: ["a8136b545234001597e218609f3a4fbe6c675cd0d863098b9866a29049b6d12c"],
+      chainId: 11155111,
     },
   },
   paths: {
