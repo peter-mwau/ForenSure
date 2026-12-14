@@ -22,7 +22,7 @@ const contractAddress = import.meta.env.VITE_APP_CONTRACT_ADDRESS;
 const contractABI = ABI.abi;
 
 const Navbar = () => {
-  const logo = "/vite.svg";
+  const logo = "/forensure_logo.png";
   const { isConnected, address } = useAccount();
   const { disconnect } = useDisconnect();
   const signerPromise = useEthersSigner();
@@ -43,7 +43,7 @@ const Navbar = () => {
         const contract = new ethers.Contract(
           contractAddress,
           contractABI,
-          signer
+          signer,
         );
 
         const tokenBalanceRaw = await contract.balanceOf(address);
@@ -107,7 +107,7 @@ const Navbar = () => {
       const contract = new ethers.Contract(
         contractAddress,
         contractABI,
-        signer
+        signer,
       );
 
       // Create message hash using contract's method
@@ -117,7 +117,7 @@ const Navbar = () => {
         statement,
         uri,
         chainId,
-        nonce
+        nonce,
       );
 
       // Sign the message hash
